@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#07090e" />
+<meta name="description" content="Found an unlocked phone on the 2:14 AM train. 14% battery. Crack the 4-digit Hidden Vault and confront the caller in 5 turns before remote wipe." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="THE 2:14 AM PHONE — 5-Minute Interactive Mystery" />
+<meta property="og:description" content="Found an unlocked phone on the 2:14 AM train. Spot the lie, crack the 4-digit vault, and force a confession in 5 turns before remote wipe." />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="THE 2:14 AM PHONE — Playable Mystery" />
+<meta name="twitter:description" content="5-minute browser mystery by TensorPlay. Spot the lie in the photos, crack the 4-digit vault, and confront the caller before remote wipe." />
+<title>THE 2:14 AM PHONE — TensorPlay Playable Prototype #01</title>
+<style>
+  :root {
+    --bg-stage: #07090e;
+    --bg-panel: #10141f;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --text-main: #f3f5f9;
+    --text-dim: #8b95a7;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --success: #10b981;
+    --phone-bg: #0c0e14;
+    --phone-card: #161a24;
+    --phone-card-2: #1e2433;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.12), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(239, 68, 68, 0.09), transparent 45%),
+      var(--bg-stage);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-x: hidden;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: 320px 390px;
+    gap: 28px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 780px) {
+    .stage { grid-template-columns: 1fr; max-width: 400px; }
+    .side-brief { order: 2; }
+  }
+
+  .side-brief {
+    background: rgba(16, 20, 31, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 20px;
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .studio-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 600;
+  }
+  .studio-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  .case-title { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  .case-desc { font-size: 13px; line-height: 1.6; color: var(--text-dim); }
+
+  .lang-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #0a0d14;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .lang-btn.active { background: var(--accent); color: #fff; }
+
+  .clue-box {
+    background: #0a0d14;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .clue-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .clue-item {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.45;
+  }
+  .clue-item.found { color: #d1fae5; }
+  .clue-check {
+    width: 15px; height: 15px; flex-shrink: 0;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.2);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; margin-top: 1px;
+  }
+  .clue-item.found .clue-check {
+    background: var(--success);
+    border-color: var(--success);
+    color: #04130c;
+    font-weight: 800;
+  }
+
+  .side-actions { display: flex; gap: 8px; }
+
+  .btn-ghost {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-subtle);
+    color: #dbe4f3;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+  .hint-drawer {
+    display: none;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #fde68a;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .hint-drawer.open { display: block; }
+
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 760px;
+    background: #040507;
+    border-radius: 46px;
+    padding: 11px;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.78),
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      inset 0 0 0 2px #1c2230;
+    position: relative;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--phone-bg);
+    border-radius: 36px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .phone-screen.is-lock {
+    background:
+      radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.24), transparent 56%),
+      linear-gradient(180deg, #0b101d 0%, #090b10 100%);
+  }
+
+  .status-bar {
+    height: 44px;
+    padding: 10px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    position: relative;
+    z-index: 20;
+    user-select: none;
+    background: rgba(12, 14, 20, 0.94);
+    flex-shrink: 0;
+  }
+
+  .phone-screen.is-lock .status-bar {
+    background: transparent;
+  }
+
+  .status-time {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: #f8fafc;
+  }
+
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 24px;
+    background: #000;
+    border-radius: 16px;
+  }
+
+  .status-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #e2e8f0;
+  }
+
+  .status-net {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #e2e8f0;
+    line-height: 1;
+  }
+
+  .battery-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .battery-pill.low { color: var(--danger); }
+  .battery-pill.low .batt-svg { animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .push-banner {
+    position: absolute;
+    top: 48px;
+    left: 14px;
+    right: 14px;
+    background: rgba(28, 34, 49, 0.96);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 10px 13px;
+    z-index: 50;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+    transform: translateY(-130%);
+    opacity: 0;
+    transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: pointer;
+  }
+  .push-banner.show { transform: translateY(0); opacity: 1; }
+  .push-title { font-size: 11px; color: #93c5fd; font-weight: 700; margin-bottom: 2px; }
+  .push-body { font-size: 12.5px; color: #f8fafc; line-height: 1.35; }
+
+  .screen-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.15) transparent;
+  }
+
+  .home-indicator-bar {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--phone-bg);
+    z-index: 25;
+  }
+  .phone-screen.is-lock .home-indicator-bar {
+    background: transparent;
+  }
+  .home-indicator-pill {
+    width: 128px;
+    height: 4.5px;
+    border-radius: 99px;
+    background: rgba(248, 250, 252, 0.34);
+  }
+
+  .lock-screen {
+    height: 100%;
+    padding: 24px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: transparent;
+  }
+
+  .lock-clock { text-align: center; margin-top: 10px; }
+  .lock-date { font-size: 13px; color: #94a3b8; letter-spacing: 0.04em; }
+  .lock-time { font-size: 64px; font-weight: 200; letter-spacing: -0.03em; line-height: 1.08; margin-top: 4px; }
+
+  .lock-notifs { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+  .lock-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 11px 14px;
+  }
+  .lock-card-head {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: #93c5fd; font-weight: 600; margin-bottom: 3px;
+  }
+  .lock-card-head.danger { color: #fca5a5; }
+  .lock-card-text { font-size: 13px; color: #e2e8f0; line-height: 1.42; }
+
+  .unlock-btn {
+    width: 100%;
+    background: #f8fafc;
+    color: #090c14;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,255,255,0.12);
+    transition: transform 0.14s ease;
+  }
+  .unlock-btn:active { transform: scale(0.98); }
+
+  .home-screen {
+    height: 100%;
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 80% 15%, rgba(59, 130, 246, 0.16), transparent 50%),
+      radial-gradient(circle at 15% 85%, rgba(239, 68, 68, 0.1), transparent 50%),
+      #0c0f17;
+  }
+
+  .widget-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .widget-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .widget-main { font-size: 14px; font-weight: 600; margin-top: 4px; color: #f8fafc; line-height: 1.45; }
+  .widget-sub { font-size: 12px; color: #fbbf24; margin-top: 6px; }
+
+  .app-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+  .app-tile {
+    background: var(--phone-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s, border-color 0.14s;
+  }
+  .app-tile:hover { transform: translateY(-2px); border-color: rgba(147,197,253,0.4); }
+
+  .app-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .ic-msg { background: linear-gradient(135deg, #22c55e, #15803d); }
+  .ic-photo { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .ic-note { background: linear-gradient(135deg, #eab308, #a16207); }
+  .ic-ev { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+  .app-name { font-size: 14px; font-weight: 700; color: #f8fafc; }
+  .app-meta { font-size: 11.5px; color: var(--text-dim); }
+  .badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px; font-weight: 700;
+    min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: 99px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .home-footer { text-align: center; font-size: 11.5px; color: var(--text-dim); padding-top: 8px; }
+
+  .app-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 10px 14px 11px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(12, 14, 20, 0.96);
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    justify-self: start;
+    border: none;
+    background: transparent;
+    color: #60a5fa;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .header-title {
+    justify-self: center;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+  }
+  .header-right {
+    justify-self: end;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .list-wrap { padding: 8px 12px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .thread-row {
+    background: var(--phone-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 12px 13px;
+    cursor: pointer;
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    transition: border-color 0.15s;
+  }
+  .thread-row:hover { border-color: rgba(147,197,253,0.4); }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+  }
+  .av-maya { background: #4c1d95; color: #ddd6fe; }
+  .av-408 { background: #1e3a8a; color: #bfdbfe; }
+  .av-unk { background: #7f1d1d; color: #fecaca; }
+
+  .thread-info { flex: 1; min-width: 0; }
+  .thread-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+  .thread-name { font-size: 14px; font-weight: 700; }
+  .thread-time { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .thread-preview {
+    font-size: 12.5px; color: var(--text-dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .thread-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .chat-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .chat-timestamp {
+    align-self: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 6px;
+  }
+  .msg-bubble {
+    max-width: 84%;
+    padding: 10px 13px;
+    border-radius: 17px;
+    font-size: 13px;
+    line-height: 1.46;
+  }
+  .msg-in { align-self: flex-start; background: var(--phone-card-2); color: #f1f5f9; border-bottom-left-radius: 5px; }
+  .msg-out { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 5px; }
+  .msg-sys { align-self: center; font-size: 11px; color: #cbd5e1; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.28); padding: 5px 11px; border-radius: 10px; text-align: center; max-width: 92%; }
+  .msg-tag {
+    display: inline-block; font-size: 10.5px; font-family: var(--font-mono);
+    background: rgba(245,158,11,0.16); color: #fcd34d; padding: 2px 6px; border-radius: 5px; margin-top: 6px;
+  }
+
+  .msg-photo-card {
+    align-self: flex-end;
+    width: 214px;
+    border-radius: 16px;
+    border-bottom-right-radius: 5px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #0a0d14;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .msg-photo-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(147, 197, 253, 0.55);
+  }
+  .msg-photo-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .msg-photo-meta {
+    position: absolute;
+    right: 8px;
+    bottom: 7px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: rgba(248, 250, 252, 0.88);
+    background: rgba(8, 11, 18, 0.68);
+    backdrop-filter: blur(6px);
+    padding: 2px 6px;
+    border-radius: 99px;
+  }
+
+  .ios-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px 10px;
+    border-top: 1px solid var(--border-subtle);
+    background: rgba(13, 16, 24, 0.96);
+    flex-shrink: 0;
+  }
+  .composer-plus {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .composer-pill {
+    flex: 1;
+    height: 34px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #141925;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #64748b;
+    font-size: 12.5px;
+  }
+  .composer-mic {
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .confront-bar {
+    border-top: 1px solid var(--border-subtle);
+    background: #0d1018;
+    padding: 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .mood-strip { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+  .mood-pill { padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
+  .mood-calm { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+  .mood-nervous { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .mood-cracked { background: rgba(239,68,68,0.22); color: #fca5a5; }
+
+  .quick-ev-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ev-chip {
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.38);
+    color: #bfdbfe;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .ev-chip:hover { background: rgba(59, 130, 246, 0.28); }
+  .ev-chip.used { opacity: 0.45; text-decoration: line-through; cursor: default; }
+
+  .input-row { display: flex; gap: 6px; }
+  .chat-input {
+    flex: 1; background: #171c28; border: 1px solid var(--border-subtle); color: #fff;
+    border-radius: 10px; padding: 9px 11px; font-size: 13px; outline: none;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .send-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 0 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .photo-grid { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .photo-card {
+    background: var(--phone-card); border: 1px solid var(--border-subtle);
+    border-radius: 14px; overflow: hidden; cursor: pointer;
+    transition: transform 0.14s, border-color 0.14s;
+  }
+  .photo-card:hover { transform: translateY(-2px); border-color: rgba(147,197,253,0.45); }
+  .photo-thumb { width: 100%; aspect-ratio: 1 / 1; display: block; background: #0a0d14; overflow: hidden; }
+  .photo-thumb svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .photo-cap { padding: 8px 10px; font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
+
+  .photo-detail { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .photo-full {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    background: #090c12;
+  }
+  .photo-full svg { display: block; width: 100%; height: auto; }
+
+  .exif-trigger-btn {
+    width: 100%;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .exif-trigger-btn:hover {
+    background: rgba(51, 65, 85, 0.75);
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .exif-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .exif-drawer {
+    background: #131824;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 10px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .exif-handle {
+    width: 34px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.35);
+    margin: 0 auto 2px;
+  }
+  .exif-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .exif-date-main {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+  }
+  .exif-info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.28);
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+  .exif-file-line {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .exif-meta-card {
+    background: rgba(9, 12, 19, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .exif-meta-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+  .exif-meta-row + .exif-meta-row {
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .exif-meta-icon {
+    color: #64748b;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .exif-meta-mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+  .exif-alert {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.34);
+    color: #fecaca;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .vault-wrap {
+    padding: 26px 20px 18px;
+    min-height: calc(100% - 46px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+  }
+  .vault-lock-glyph {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.14), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .vault-lock-glyph.unlocked {
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.16);
+  }
+  .pin-dots { display: flex; gap: 14px; margin: 2px 0; }
+  .pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #64748b; transition: all 0.15s; }
+  .pin-dot.filled { background: #f8fafc; border-color: #f8fafc; }
+  .pin-dot.error { background: var(--danger); border-color: var(--danger); }
+
+  .keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+  .key-btn {
+    width: 72px; height: 56px; border-radius: 15px; border: 1px solid var(--border-subtle);
+    background: var(--phone-card); color: #f8fafc; font-size: 20px; font-weight: 600; cursor: pointer;
+    transition: background 0.12s, transform 0.1s;
+  }
+  .key-btn:active { background: var(--phone-card-2); transform: scale(0.96); }
+
+  .vault-micro {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 6px 12px;
+    border-radius: 99px;
+  }
+  .vault-micro-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+  }
+
+  .note-card {
+    background: var(--phone-card); border: 1px solid var(--border-subtle);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .note-title { font-size: 14px; font-weight: 700; color: #fef08a; }
+  .note-time { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); }
+  .note-body { font-size: 13px; color: #e2e8f0; line-height: 1.55; white-space: pre-line; }
+
+  .verdict-wrap { padding: 20px 16px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .verdict-card {
+    background: linear-gradient(160deg, #131b2e 0%, #0b0e17 100%);
+    border: 1px solid rgba(147, 197, 253, 0.35);
+    border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .verdict-badge {
+    display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 99px; letter-spacing: 0.05em;
+  }
+  .vb-true { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .vb-bad { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .vb-alt { background: rgba(245,158,11,0.2); color: #fcd34d; }
+
+  .verdict-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+  .stat-cell { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 8px; text-align: center; }
+  .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #fff; }
+  .stat-lbl { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
+
+  .primary-btn {
+    width: 100%; background: var(--accent); color: #fff; border: none;
+    border-radius: 12px; padding: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .primary-btn:hover { filter: brightness(1.08); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side-brief">
+    <div class="studio-tag"><span class="studio-dot"></span>TensorPlay Prototype #01</div>
+    <h1 class="case-title" id="sideTitle">THE 2:14 AM PHONE</h1>
+    <p class="case-desc" id="sideDesc"></p>
+
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" id="btnEn" data-action="setLang" data-arg="en">EN · Global / X</button>
+      <button type="button" class="lang-btn" id="btnZh" data-action="setLang" data-arg="zh">中文 · 小红书 / B站</button>
+    </div>
+
+    <div class="clue-box">
+      <div class="clue-header">
+        <span id="clueBoxTitle">Core Evidence</span>
+        <span id="clueCount">0 / 3</span>
+      </div>
+      <div id="clueList"></div>
+    </div>
+
+    <div class="side-actions">
+      <button type="button" class="btn-ghost" id="btnHint" data-action="toggleHint">Hint</button>
+      <button type="button" class="btn-ghost" id="btnReset" data-action="resetGame">Restart</button>
+    </div>
+    <div class="hint-drawer" id="hintDrawer"></div>
+  </aside>
+
+  <main class="phone-frame">
+    <div class="phone-screen is-lock" id="phoneScreen">
+      <div class="status-bar">
+        <span class="status-time">02:14</span>
+        <div class="dynamic-island"></div>
+        <div class="status-right">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="none" aria-hidden="true">
+            <rect x="0.5" y="7.5" width="2.6" height="3.5" rx="0.8" fill="#e2e8f0"/>
+            <rect x="4.5" y="5" width="2.6" height="6" rx="0.8" fill="#e2e8f0"/>
+            <rect x="8.5" y="2.5" width="2.6" height="8.5" rx="0.8" fill="#e2e8f0"/>
+            <rect x="12.5" y="0.5" width="2.6" height="10.5" rx="0.8" fill="rgba(226,232,240,0.28)"/>
+          </svg>
+          <span class="status-net">5G</span>
+          <span class="battery-pill low" id="batteryPill">
+            <span id="batteryPct">14%</span>
+            <svg class="batt-svg" width="24" height="12" viewBox="0 0 24 12" fill="none" aria-hidden="true">
+              <rect x="0.75" y="1.25" width="19.5" height="9.5" rx="2.4" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.85"/>
+              <rect id="batteryFill" x="2.6" y="3.1" width="3.2" height="5.8" rx="1" fill="currentColor"/>
+              <path d="M21.4 4.1C22.25 4.35 22.8 5.1 22.8 6C22.8 6.9 22.25 7.65 21.4 7.9V4.1Z" fill="currentColor" fill-opacity="0.85"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="push-banner" id="pushBanner" data-action="hidePush">
+        <div class="push-title" id="pushTitle"></div>
+        <div class="push-body" id="pushBody"></div>
+      </div>
+
+      <div class="screen-body" id="screenBody"></div>
+
+      <div class="home-indicator-bar" aria-hidden="true">
+        <div class="home-indicator-pill"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const MAYA_LAST_EN = "Stop lying, Daniel. You sent that 'at home' photo, so why is your watch pinging near East Terminal right now??";
+const MAYA_LAST_ZH = "别撒谎了沈默。你刚发在家看书的照片，那为什么你手表定位现在在东站终点站？？";
+
+const isSocialMode = (() => {
+  try {
+    return typeof window !== "undefined" && window.location && new URLSearchParams(window.location.search).get("mode") === "social";
+  } catch {
+    return false;
+  }
+})();
+
+const I18N = {
+  en: {
+    sideTitle: "THE 2:14 AM PHONE",
+    sideDesc: "Found-Phone Playable Demo (5-min loop). Inspect messages, EXIF metadata, and notes to crack the hidden vault (4-digit PIN), then confront the caller in 5 turns before the phone gets wiped.",
+    clueBoxTitle: "Core Evidence Collected",
+    hintBtn: "Need a Hint?",
+    resetBtn: "Restart Case",
+    hintText: "1) Open Photos -> inspect 'IMG_4092.JPG' EXIF info.\n2) Read Notes + Photo #2 (Ticket) + Messages (Locker / 408) to build the 4-digit Vault PIN: Train # (24) + Room last 2 digits (08) = 2408.\n3) Unlock Hidden Vault, then confront Unknown Caller with the Vault memo + 1 more piece of evidence.",
+    lockDate: "Friday, Dec 11 · Line 4 Last Train",
+    lockNotif1Title: "MESSAGES · Maya",
+    lockNotif1Time: "16m",
+    lockNotif1Body: MAYA_LAST_EN,
+    lockNotif2Title: "UNKNOWN NUMBER",
+    lockNotif2Time: "now",
+    lockNotif2Body: "Leave that phone on the seat. Do NOT open the Hidden Vault. You have 5 minutes.",
+    unlockBtn: "Pick Up Phone & Inspect",
+    widgetLabel: "CASE STATUS · BATTERY CRITICAL",
+    widgetMain: "The owner vanished on the 02:14 train. Crack the Hidden Vault & confront the Unknown Caller.",
+    widgetSubUnlocked: "Vault Unlocked! Open Messages -> Unknown Number to confront.",
+    widgetSubLocked: "Tip: Check Photos (EXIF), Notes, and Messages first.",
+    apps: {
+      messages: { name: "Messages", meta: "3 threads · Confrontation" },
+      photos: { name: "Photos", meta: "3 items + Hidden Vault" },
+      notes: { name: "Notes", meta: "3 recent notes" },
+      evidence: { name: "Case Board", meta: "Evidence & Endings" }
+    },
+    homeFooter: "TensorPlay · Pure UI Prototype · Zero AI Slop",
+    backHome: "‹ Home",
+    backList: "‹ Messages",
+    backPhotos: "‹ Photos",
+    composerPlaceholder: "iMessage",
+    clues: [
+      {
+        id: "exif",
+        lockedLabel: "Verify Home Desk Photo (Inspect EXIF Info)",
+        label: "Faked Alibi Photo (EXIF captured Dec 06 — 5 days ago)"
+      },
+      {
+        id: "pin",
+        lockedLabel: "Late-Night Train Lead (Inspect Ticket EXIF)",
+        label: "Express Train #24 — check Notes for Vault PIN rule"
+      },
+      {
+        id: "vault",
+        lockedLabel: "Decrypt Hidden Vault (Crack 4-digit PIN)",
+        label: "Hidden Vault Decrypted (2408) — Audio Log & Locker 408 Ledger"
+      }
+    ],
+    threads: {
+      maya: {
+        name: "Maya", av: "M", avClass: "av-maya", time: "01:58",
+        preview: "Why is your watch pinging near East Terminal right now??",
+        msgs: [
+          { out: true, text: "Exhausted. Already in bed reading, talk tomorrow." },
+          { out: true, photoId: "desk" },
+          { out: true, text: "Proof I'm home" },
+          { out: false, text: "Wait. Look at the coffee cup in your photo. You broke that mug on Tuesday." },
+          { out: false, text: MAYA_LAST_EN }
+        ]
+      },
+      room408: {
+        name: "Locker / 408", av: "408", avClass: "av-408", time: "01:41",
+        preview: "Left the envelope in Room 408 locker.",
+        msgs: [
+          { out: false, text: "Left the envelope inside Room 408 locker as agreed." },
+          { out: false, text: "Board the late train alone. Bring the backup drive or Maya sees the audit file." },
+          { out: true, text: "I'm on the train now. Don't drag her into this." }
+        ]
+      },
+      unknown: {
+        name: "Unknown Number", av: "?", avClass: "av-unk", time: "02:14",
+        preview: "Leave the phone on the seat. Don't touch Vault.",
+        confrontable: true,
+        intro: [
+          { out: false, text: "I can see the phone is still awake. You're not Daniel." },
+          { out: false, text: "Put it down and walk off at the next station. You have 5 messages before I trigger remote wipe." }
+        ]
+      }
+    },
+    notes: [
+      {
+        title: "Vault PIN Rule (DO NOT WRITE PIN)",
+        time: "Dec 10 · 23:40",
+        body: "Changed Hidden Vault PIN so he can't guess it:\n\n[Tonight's Express Train Number (2 digits)] + [Last 2 digits of the drop-off Room]\n\nIf I disappear, check the Hidden Vault and expose him."
+      },
+      {
+        title: "Alibi Draft",
+        time: "Dec 11 · 01:12",
+        body: "Re-use Sunday's desk photo for Maya so she won't panic and follow me to East Terminal. Forgot my old striped mug was still in frame before I broke it Tuesday."
+      },
+      {
+        title: "Shopping List",
+        time: "Dec 08 · 18:20",
+        body: "- Oat milk\n- USB-C encrypted drive (64GB)\n- Earplugs for night train"
+      }
+    ],
+    photos: [
+      {
+        id: "desk",
+        title: "IMG_4092.JPG",
+        gridCap: "IMG_4092.JPG",
+        fileLine: "IMG_4092.JPG · 4032 × 3024 · 2.4 MB",
+        captured: "Dec 06, 2026 · 21:42",
+        camera: "iPhone 16 Pro · Main 24mm f/1.78 · ISO 800",
+        location: "40.7128° N, 74.0060° W",
+        alert: "EVIDENCE FOUND: Captured Sunday Dec 06 (5 days ago)—before Daniel broke that mug on Tuesday!"
+      },
+      {
+        id: "ticket",
+        title: "02:14 Train Ticket",
+        gridCap: "02:14 Train Ticket",
+        fileLine: "IMG_4118.JPG · 3024 × 4032 · 1.9 MB",
+        captured: "Dec 11, 2026 · 02:02",
+        camera: "iPhone 16 Pro · Main 24mm f/1.78 · ISO 640",
+        location: "East Terminal · Express Train #24 · Car 04 Seat 11B",
+        alert: "CLUE NOTED: Express Train Number is 24. Check Notes for the Vault PIN rule."
+      },
+      {
+        id: "hall",
+        title: "Corridor Keycard",
+        gridCap: "Corridor Keycard",
+        fileLine: "IMG_4115.JPG · 4032 × 3024 · 2.1 MB",
+        captured: "Dec 11, 2026 · 01:30",
+        camera: "iPhone 16 Pro · Main 24mm f/1.78 · ISO 1250",
+        location: "East Annex · Floor 4 · Note: \"Don't trust Victor.\"",
+        alert: "Background detail: Someone named Victor set up the Floor 4 meeting."
+      }
+    ],
+    vaultTitle: "Hidden Vault",
+    vaultLockedText: "Enter 4-digit PIN to decrypt",
+    vaultMicro: "3 encrypted files · Remote wipe armed",
+    vaultWrong: "Wrong PIN. Check Notes + Ticket + Messages.",
+    vaultUnlockedTitle: "DECRYPTED · VOICE MEMO #09",
+    vaultUnlockedBody: "[02:06 AM — Whispered Audio Transcript]\n\"If you're reading this, Victor took me off Train #24. The drive in Locker 408 isn't stolen—it's proof Victor embezzled $400K and framed me. Confront him on the Unknown Number thread and force him to slip up!\"",
+    inspectExifBtn: "Inspect EXIF Metadata",
+    infoLabel: "Info",
+    confrontTurns: "Turns Left",
+    moods: { calm: "CALM", nervous: "RATTLED", cracked: "CRACKED" },
+    needVaultSys: "He's rattled, but without hard proof from the Hidden Vault he won't crack.",
+    inputPlaceholder: "Type accusation or tap evidence chip...",
+    sendBtn: "Send",
+    quickChips: [
+      { id: "exif", label: "Expose Faked Alibi Photo", text: "Daniel faked the desk photo from Dec 06—with the mug he broke Tuesday—to keep Maya away from East Terminal. You forced him there." },
+      { id: "pin", label: "Name Train #24 & Room 408", text: "I know about Express Train #24 and the Locker 408 drop-off. You're Victor." },
+      { id: "vault", label: "Play Decrypted Vault Memo", text: "I unlocked the Hidden Vault (2408). Daniel recorded everything about your $400K embezzlement frame-up!" }
+    ],
+    replyLogic: {
+      exif: "Hmph... so you checked his photo timestamps. Doesn't prove anything about me. Drop the phone before I wipe it.",
+      pin: "Wait—how do you know about Train #24 and Room 408?! Did Daniel leave the locker code unlocked?! Stop texting!",
+      vault: "NO! He wasn't supposed to record that! Shut up—don't send that transcript anywhere! How much do you want?!",
+      generic: "Cute bluff, stranger. You don't have real proof. Keep guessing and watch this battery hit zero."
+    },
+    endings: {
+      true: {
+        badge: "TRUE ENDING · CASE CRACKED", cls: "vb-true", title: "Victor Exposed Live",
+        body: "Cornered by the decrypted Room 408 ledger and his own panicked confession, Victor abandoned the remote wipe. You forwarded the screenshots to Maya and transit police—Daniel was found safe at East Terminal.",
+        beat: "Top 31%"
+      },
+      alt: {
+        badge: "SECRET ENDING · SILENT DEAL", cls: "vb-alt", title: "You Took the Hush Money",
+        body: "With Victor cracked, you asked for a cut instead of calling the police. $50,000 hit an offshore wallet by sunrise—and Daniel's phone went dark forever.",
+        beat: "Rare 9%"
+      },
+      bad: {
+        badge: "BAD ENDING · REMOTE WIPED", cls: "vb-bad", title: "Factory Reset Complete",
+        body: "You ran out of turns without cornering the caller. The screen flashed white—every message, photo, and trace of Daniel vanished into static.",
+        beat: "Try Again"
+      }
+    },
+    shareBtn: "Copy Verdict Card for X",
+    copiedMsg: "Copied shareable verdict text!",
+    playAgain: "Play Again",
+    takeBribeChip: "Demand hush money (Secret Path)"
+  },
+  zh: {
+    sideTitle: "凌晨 2:14 的未锁屏手机",
+    sideDesc: "Found-Phone 5 分钟可玩原型。翻查消息、照片 EXIF 与备忘录，破译 4 位加密相册密码，并在 5 回合内与神秘发信人对质，抢在远程抹除前揪出真相。",
+    clueBoxTitle: "已收集核心铁证",
+    hintBtn: "卡关提示",
+    resetBtn: "重玩本案",
+    hintText: "1）打开【相册】-> 点开「IMG_4092.JPG」查看照片 EXIF 信息。\n2）结合【备忘录】密码规则 +【车票照片】车次（24）+【消息】房号（408 后两位 08）-> 拼出密码 2408。\n3）解锁【加密相册】后，去【消息 -> 陌生号码】甩出加密录音 + 至少 1 条铁证逼对方彻底破防！",
+    lockDate: "12月11日 星期五 · 4号线末班车",
+    lockNotif1Title: "消息 · 林晚",
+    lockNotif1Time: "16分钟前",
+    lockNotif1Body: MAYA_LAST_ZH,
+    lockNotif2Title: "陌生号码",
+    lockNotif2Time: "刚刚",
+    lockNotif2Body: "把手机留在座位上，别碰加密相册。你只有 5 分钟，否则我立刻远程清空。",
+    unlockBtn: "拿起手机 · 开始搜证",
+    widgetLabel: "案件状态 · 电量告急",
+    widgetMain: "机主沈默在 02:14 末班车上失联。破译加密相册并在 5 回合内戳穿陌生发信人。",
+    widgetSubUnlocked: "加密相册已破译！请前往【消息 -> 陌生号码】当面对质。",
+    widgetSubLocked: "提示：先翻看【相册 EXIF】、【备忘录】与【消息】寻找 4 位密码。",
+    apps: {
+      messages: { name: "消息", meta: "3 条对话 · 实时对质" },
+      photos: { name: "相册", meta: "3 张照片 + 加密相册" },
+      notes: { name: "备忘录", meta: "3 条近期笔记" },
+      evidence: { name: "线索板", meta: "铁证进度与结局" }
+    },
+    homeFooter: "TensorPlay · 纯拟真 OS 交互原型 · 零 AI 廉价立绘",
+    backHome: "‹ 桌面",
+    backList: "‹ 消息",
+    backPhotos: "‹ 相册",
+    composerPlaceholder: "信息",
+    clues: [
+      {
+        id: "exif",
+        lockedLabel: "核验书桌照片（查看照片 EXIF 信息）",
+        label: "伪造不在场证明（照片 EXIF 摄于 12月06日，5 天前）"
+      },
+      {
+        id: "pin",
+        lockedLabel: "末班车行程线索（查看车票 EXIF）",
+        label: "24 次特快列车 — 查看【备忘录】密码规则推导密码"
+      },
+      {
+        id: "vault",
+        lockedLabel: "破译加密相册（解开 4 位数字密码）",
+        label: "加密相册已破译（2408）— 录音文字与 408 室账本铁证"
+      }
+    ],
+    threads: {
+      maya: {
+        name: "林晚（女友）", av: "晚", avClass: "av-maya", time: "01:58",
+        preview: "那为什么你手表定位现在在东站终点站？？",
+        msgs: [
+          { out: true, text: "累坏了，已经在床上看书，明天说。" },
+          { out: true, photoId: "desk" },
+          { out: true, text: "证明我在家" },
+          { out: false, text: "等等，你照片里那个咖啡杯，周二明明已经摔裂扔掉了。" },
+          { out: false, text: MAYA_LAST_ZH }
+        ]
+      },
+      room408: {
+        name: "408 储物柜对接人", av: "408", avClass: "av-408", time: "01:41",
+        preview: "信封已经留在 408 室储物柜。",
+        msgs: [
+          { out: false, text: "按约定，信封已经放进 408 室储物柜了。" },
+          { out: false, text: "一个人坐末班车来，把备份硬盘交出来，不然我就把审计文件发给林晚。" },
+          { out: true, text: "我已经在车上了，别把她牵扯进来。" }
+        ]
+      },
+      unknown: {
+        name: "陌生号码", av: "?", avClass: "av-unk", time: "02:14",
+        preview: "把手机留在座位上，别碰加密相册。",
+        confrontable: true,
+        intro: [
+          { out: false, text: "定位显示屏幕一直亮着。你不是沈默。" },
+          { out: false, text: "下一站把手机放回座位赶紧下车。你最多发 5 条消息，5 回合后我直接远程抹除。" }
+        ]
+      }
+    },
+    notes: [
+      {
+        title: "加密相册密码规则（绝不写明文）",
+        time: "12月10日 · 23:40",
+        body: "刚改了加密相册密码，防止他猜到：\n\n【今晚特快车次号（2位）】+【交接房间号后两位（2位）】\n\n如果我出事失联，捡到手机的人请解开加密相册揭发他。"
+      },
+      {
+        title: "敷衍林晚的借口草稿",
+        time: "12月11日 · 01:12",
+        body: "拿周日拍的书桌旧图发给林晚，免得她担心追去东站。忘了画面里还有周二摔碎前的那个蓝纹马克杯。"
+      },
+      {
+        title: "采购清单",
+        time: "12月08日 · 18:20",
+        body: "- 燕麦奶\n- 64G 加密 U 盘\n- 降噪耳塞（夜班车用）"
+      }
+    ],
+    photos: [
+      {
+        id: "desk",
+        title: "IMG_4092.JPG",
+        gridCap: "IMG_4092.JPG",
+        fileLine: "IMG_4092.JPG · 4032 × 3024 · 2.4 MB",
+        captured: "2026年12月6日 · 21:42",
+        camera: "iPhone 16 Pro · 主摄 24mm f/1.78 · ISO 800",
+        location: "40.7128° N, 74.0060° W",
+        alert: "发现核心铁证：拍摄于 12 月 6 日（周日）——即 5 天前杯子摔碎之前的旧照！"
+      },
+      {
+        id: "ticket",
+        title: "02:14 末班车电子票",
+        gridCap: "02:14 末班车电子票",
+        fileLine: "IMG_4118.JPG · 3024 × 4032 · 1.9 MB",
+        captured: "2026年12月11日 · 02:02",
+        camera: "iPhone 16 Pro · 主摄 24mm f/1.78 · ISO 640",
+        location: "东站特快 · 24 次列车 · 04 车厢 11B",
+        alert: "关键密码线索：车次号是 24！结合【备忘录】密码规则推导加密相册密码。"
+      },
+      {
+        id: "hall",
+        title: "走廊门禁卡特写",
+        gridCap: "走廊门禁卡特写",
+        fileLine: "IMG_4115.JPG · 4032 × 3024 · 2.1 MB",
+        captured: "2026年12月11日 · 01:30",
+        camera: "iPhone 16 Pro · 主摄 24mm f/1.78 · ISO 1250",
+        location: "东区附楼 4 层 · 备注：“别信周维（Victor）。”",
+        alert: "背景线索：附楼 4 层的设局者叫周维（Victor）。"
+      }
+    ],
+    vaultTitle: "加密相册",
+    vaultLockedText: "请输入 4 位数字密码解密",
+    vaultMicro: "3 个加密文件 · 远程抹除已待命",
+    vaultWrong: "密码错误。提示：查看备忘录规则 + 车票 + 408 消息。",
+    vaultUnlockedTitle: "解密成功 · 秘密语音备忘 #09",
+    vaultUnlockedBody: "【02:06 压低声音录音转文字】\n“如果你看到这条，说明周维已经在 24 次车上把我带走了。408 储物柜里的硬盘根本不是我偷的——里面是周维挪用人民币 40 万公款并栽赃给我的铁证！去【陌生号码】对话框里当面拆穿他！”",
+    inspectExifBtn: "透视照片 EXIF 元数据",
+    infoLabel: "信息",
+    confrontTurns: "剩余回合",
+    moods: { calm: "镇定", nervous: "慌乱", cracked: "彻底破防" },
+    needVaultSys: "对方已经慌乱，但没有【加密相册】里的录音实锤，他还不会彻底破防。",
+    inputPlaceholder: "输入质问话术，或直接点击下方甩出铁证...",
+    sendBtn: "发送",
+    quickChips: [
+      { id: "exif", label: "拆穿 5 天前伪造旧图", text: "沈默拿 12 月 6 号的旧照片骗林晚——杯子周二就摔碎了——就是被你逼着半夜去东站的！" },
+      { id: "pin", label: "点破 24 次车与 408 室", text: "周维，24 次特快和 408 储物柜的事我都看到了，别装陌生人了。" },
+      { id: "vault", label: "甩出加密相册 40 万铁证", text: "我已经解开了 2408 加密相册！你挪用人民币 40 万栽赃沈默的录音全在我手里！" }
+    ],
+    replyLogic: {
+      exif: "呵……连照片拍摄时间都查了？那又怎样，这证明不了是我干的。趁早放下手机，别多管闲事。",
+      pin: "等等——你怎么知道 24 次车和 408 室？！沈默把储物柜密码留给你了？立刻闭嘴停手！",
+      vault: "不可能！！他什么时候录的音？！闭嘴——别把文字发给任何人！你想要多少钱，开个价！！",
+      generic: "少在这虚张声势了路人。你手里根本没有实锤。再拖延几句，手机马上自动清空。"
+    },
+    endings: {
+      true: {
+        badge: "真结局 · 铁证破案", cls: "vb-true", title: "周维当场破防落网",
+        body: "面对 408 账本录音与自己脱口而出的贿赂把柄，周维彻底慌神放弃了远程抹除。你将截图第一时间转发给林晚与轨交警方——凌晨 3 点，沈默在东站附楼安全获救。",
+        beat: "超越 69% 侦探"
+      },
+      alt: {
+        badge: "隐藏结局 · 沉默交易", cls: "vb-alt", title: "你收下了封口费",
+        body: "看到周维彻底破防，你没有报警，而是顺势发去了一个收款账号。天亮前人民币 5 万封口费悄然入账——而这部手机的信号彻底消失在夜色里。",
+        beat: "稀有度 9%"
+      },
+      bad: {
+        badge: "坏结局 · 远程抹除", cls: "vb-bad", title: "设备已被强制恢复出厂",
+        body: "5 个回合耗尽，你没能用足够硬的证据击穿对方防线。屏幕白光一闪——所有聊天记录、照片和沈默最后的求救痕迹瞬间化为虚无。",
+        beat: "重新挑战"
+      }
+    },
+    shareBtn: "复制战报文案发小红书 / X",
+    copiedMsg: "已复制战报分享文案！",
+    playAgain: "再玩一局",
+    takeBribeChip: "索要封口费（触发隐藏结局）"
+  }
+};
+
+let state = {
+  lang: "en",
+  view: "lock",
+  activeThread: null,
+  activePhoto: null,
+  clues: { exif: false, pin: false, vault: false },
+  exifOpen: new Set(),
+  vaultUnlocked: false,
+  pinBuffer: "",
+  pinError: false,
+  battery: 14,
+  startTime: null,
+  confrontTurns: 5,
+  confrontHits: new Set(),
+  confrontMsgs: [],
+  mood: "calm",
+  ending: null,
+  hintOpen: false,
+  lastDuration: "45s"
+};
+
+function t() { return I18N[state.lang]; }
+
+function updateBatteryUI() {
+  const pctEl = document.getElementById("batteryPct");
+  const fillEl = document.getElementById("batteryFill");
+  const pillEl = document.getElementById("batteryPill");
+  if (pctEl) pctEl.textContent = `${state.battery}%`;
+  if (fillEl) {
+    const w = Math.max(1.4, Math.min(15.8, (state.battery / 100) * 15.8));
+    fillEl.setAttribute("width", w.toFixed(1));
+  }
+  if (pillEl) {
+    pillEl.classList.toggle("low", state.battery <= 20);
+  }
+}
+
+function initConfrontMsgs() {
+  state.confrontMsgs = t().threads.unknown.intro.map(m => ({ ...m }));
+}
+
+function setLang(l) {
+  state.lang = l;
+  const btnEn = document.getElementById("btnEn");
+  const btnZh = document.getElementById("btnZh");
+  if (btnEn) btnEn.classList.toggle("active", l === "en");
+  if (btnZh) btnZh.classList.toggle("active", l === "zh");
+  if (state.confrontHits.size === 0 && state.confrontTurns === 5) {
+    initConfrontMsgs();
+  }
+  renderAll();
+}
+
+function resetGame() {
+  const keepLang = state.lang;
+  state = {
+    lang: keepLang,
+    view: "lock",
+    activeThread: null,
+    activePhoto: null,
+    clues: { exif: false, pin: false, vault: false },
+    exifOpen: new Set(),
+    vaultUnlocked: false,
+    pinBuffer: "",
+    pinError: false,
+    battery: 14,
+    startTime: null,
+    confrontTurns: 5,
+    confrontHits: new Set(),
+    confrontMsgs: [],
+    mood: "calm",
+    ending: null,
+    hintOpen: false,
+    lastDuration: "45s"
+  };
+  initConfrontMsgs();
+  updateBatteryUI();
+  const drawer = document.getElementById("hintDrawer");
+  if (drawer) drawer.classList.remove("open");
+  renderAll();
+}
+
+function toggleHint() {
+  state.hintOpen = !state.hintOpen;
+  const drawer = document.getElementById("hintDrawer");
+  if (drawer) drawer.classList.toggle("open", state.hintOpen);
+}
+
+let pushTimer = null;
+function showPush(title, body) {
+  if (isSocialMode) return;
+  const el = document.getElementById("pushBanner");
+  const tEl = document.getElementById("pushTitle");
+  const bEl = document.getElementById("pushBody");
+  if (!el || !tEl || !bEl) return;
+  tEl.textContent = title;
+  bEl.textContent = body;
+  el.classList.add("show");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => el.classList.remove("show"), 3600);
+}
+function hidePush() {
+  const el = document.getElementById("pushBanner");
+  if (el) el.classList.remove("show");
+}
+
+function drainBattery(n = 1) {
+  state.battery = Math.max(2, state.battery - n);
+  updateBatteryUI();
+}
+
+function unlockClue(id, pushTitle, pushBody) {
+  if (!state.clues[id]) {
+    state.clues[id] = true;
+    showPush(pushTitle, pushBody);
+    renderSide();
+  }
+}
+
+function nav(view, param = null) {
+  if (state.view === "lock" && view === "home" && !state.startTime) {
+    state.startTime = Date.now();
+  }
+  state.view = view;
+  if (view === "thread") state.activeThread = param;
+  if (view === "photo_detail") state.activePhoto = param;
+  if (view === "vault") { state.pinBuffer = ""; state.pinError = false; }
+  renderScreen();
+}
+
+function vaultLockSvg(unlocked, size = 28) {
+  if (unlocked) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/>
+      <path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>
+      <circle cx="12" cy="15.5" r="1.3" fill="#6ee7b7" stroke="none"/>
+    </svg>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/>
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+    <circle cx="12" cy="15.2" r="1.3" fill="#fca5a5" stroke="none"/>
+    <path d="M12 16.5v1.5" stroke="#fca5a5"/>
+  </svg>`;
+}
+
+function svgScene(id, uid = "main") {
+  if (id === "desk") {
+    const p = `desk_${uid}_`;
+    return `<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Night desk photograph with lamp, open book, and intact cobalt-striped mug">
+      <defs>
+        <linearGradient id="${p}wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a0e17"/>
+          <stop offset="65%" stop-color="#131926"/>
+          <stop offset="100%" stop-color="#1a1820"/>
+        </linearGradient>
+        <radialGradient id="${p}lampCone" cx="24%" cy="18%" r="78%">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.46"/>
+          <stop offset="32%" stop-color="#f59e0b" stop-opacity="0.22"/>
+          <stop offset="70%" stop-color="#b45309" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#0b0f18" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="${p}wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a221d"/>
+          <stop offset="45%" stop-color="#1d1816"/>
+          <stop offset="100%" stop-color="#120f10"/>
+        </linearGradient>
+        <radialGradient id="${p}deskPool" cx="38%" cy="22%" r="62%">
+          <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.26"/>
+          <stop offset="55%" stop-color="#d97706" stop-opacity="0.08"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="${p}mugBody" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#f5efe2"/>
+          <stop offset="28%" stop-color="#ebe3d3"/>
+          <stop offset="72%" stop-color="#c9c0b0"/>
+          <stop offset="100%" stop-color="#8c8478"/>
+        </linearGradient>
+        <linearGradient id="${p}pageL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ede3cf"/>
+          <stop offset="85%" stop-color="#dfd2ba"/>
+          <stop offset="100%" stop-color="#b7a78e"/>
+        </linearGradient>
+        <linearGradient id="${p}pageR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#b4a38a"/>
+          <stop offset="18%" stop-color="#dcd0b8"/>
+          <stop offset="100%" stop-color="#c6b9a2"/>
+        </linearGradient>
+        <radialGradient id="${p}vig" cx="50%" cy="50%" r="72%">
+          <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#020409" stop-opacity="0.62"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Wall & distant night window -->
+      <rect width="320" height="220" fill="url(#${p}wall)"/>
+      <rect x="192" y="14" width="108" height="94" rx="3" fill="#090d16" stroke="#1e293b" stroke-width="2"/>
+      <line x1="246" y1="14" x2="246" y2="108" stroke="#1e293b" stroke-width="2"/>
+      <line x1="192" y1="62" x2="300" y2="62" stroke="#1e293b" stroke-width="2"/>
+      <!-- Soft night city bokeh outside window -->
+      <circle cx="212" cy="44" r="5" fill="#38bdf8" opacity="0.16"/>
+      <circle cx="228" cy="34" r="3" fill="#fbbf24" opacity="0.22"/>
+      <circle cx="272" cy="48" r="6" fill="#60a5fa" opacity="0.12"/>
+      <circle cx="284" cy="80" r="4" fill="#f59e0b" opacity="0.18"/>
+      <circle cx="220" cy="84" r="4.5" fill="#93c5fd" opacity="0.12"/>
+
+      <!-- Warm lamp light cone -->
+      <polygon points="48,46 108,46 276,220 0,220" fill="url(#${p}lampCone)"/>
+
+      <!-- Desk lamp arm & warm shade -->
+      <path d="M10 156 L30 56 L58 34" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M40 46 C44 26 96 22 108 46 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <ellipse cx="74" cy="47" rx="33" ry="6" fill="#fef3c7" opacity="0.88"/>
+      <ellipse cx="74" cy="47" rx="22" ry="3.5" fill="#fffbeb"/>
+
+      <!-- Desk surface -->
+      <rect x="0" y="132" width="320" height="88" fill="url(#${p}wood)"/>
+      <line x1="0" y1="132" x2="320" y2="132" stroke="#3b312a" stroke-width="1.5"/>
+      <rect x="0" y="132" width="320" height="88" fill="url(#${p}deskPool)"/>
+      <line x1="12" y1="158" x2="308" y2="158" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>
+      <line x1="24" y1="186" x2="296" y2="186" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1"/>
+
+      <!-- Open hardcover book with lamp-lit pages -->
+      <ellipse cx="108" cy="176" rx="76" ry="14" fill="#06070b" opacity="0.58"/>
+      <path d="M32 162 L106 168 L180 160 L174 128 L106 135 L38 128 Z" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+      <path d="M38 127 C62 121 88 124 106 134 L106 165 C88 156 62 154 35 159 Z" fill="url(#${p}pageL)"/>
+      <path d="M106 134 C124 124 150 121 174 127 L177 158 C150 154 124 156 106 165 Z" fill="url(#${p}pageR)"/>
+      <line x1="106" y1="134" x2="106" y2="165" stroke="#8c7a62" stroke-width="1.2"/>
+      <!-- Printed text lines on open book -->
+      <g stroke="#786b59" stroke-width="1.2" opacity="0.58" stroke-linecap="round">
+        <line x1="48" y1="135" x2="94" y2="138"/>
+        <line x1="46" y1="141" x2="96" y2="144"/>
+        <line x1="45" y1="147" x2="92" y2="150"/>
+        <line x1="44" y1="153" x2="82" y2="155"/>
+        <line x1="117" y1="138" x2="162" y2="135"/>
+        <line x1="117" y1="144" x2="164" y2="141"/>
+        <line x1="118" y1="150" x2="158" y2="147"/>
+      </g>
+      <!-- Ribbon bookmark & pen -->
+      <path d="M106 164 L103 181 L108 177 L112 182 L109 164 Z" fill="#991b1b"/>
+      <line x1="132" y1="184" x2="188" y2="177" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round"/>
+      <line x1="136" y1="183.5" x2="178" y2="178.3" stroke="#64748b" stroke-width="0.9" stroke-linecap="round"/>
+
+      <!-- Slate coaster & cast shadow for intact mug -->
+      <ellipse cx="250" cy="168" rx="34" ry="9" fill="#040508" opacity="0.62"/>
+      <ellipse cx="238" cy="165" rx="28" ry="7.5" fill="#27272a" stroke="#3f3f46" stroke-width="1"/>
+
+      <!-- INTACT, UNBROKEN ceramic mug with cobalt & amber band + geometric emblem -->
+      <g>
+        <!-- Handle (clean, intact) -->
+        <path d="M258 119 C275 119 275 149 258 149" fill="none" stroke="#c8bfb0" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M258 121 C271 121 271 146 258 146" fill="none" stroke="#f5efe2" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+
+        <!-- Mug body (intact stoneware) -->
+        <path d="M214 111 L214 155 C214 162 259 162 259 155 L259 111 Z" fill="url(#${p}mugBody)"/>
+
+        <!-- Distinctive cobalt-blue & amber stripes (unbroken!) -->
+        <path d="M214 127 C225 131 248 131 259 127 L259 135 C248 139 225 139 214 135 Z" fill="#1d4ed8"/>
+        <path d="M214 137 C225 141 248 141 259 137 L259 140.5 C248 144.5 225 144.5 214 140.5 Z" fill="#d97706"/>
+        <!-- Small crisp diamond emblem centered on cobalt band -->
+        <polygon points="236.5,129.5 241.5,133.5 236.5,137.5 231.5,133.5" fill="#fef3c7" opacity="0.92"/>
+
+        <!-- Smooth specular highlight down left side of intact mug -->
+        <rect x="220" y="114" width="4.5" height="40" rx="2" fill="#ffffff" opacity="0.22"/>
+
+        <!-- Top rim & dark coffee inside -->
+        <ellipse cx="236.5" cy="111" rx="22.5" ry="5.5" fill="#e7dfd1" stroke="#b9b0a1" stroke-width="1"/>
+        <ellipse cx="236.5" cy="111.5" rx="18.5" ry="3.8" fill="#2c1a10"/>
+        <path d="M224 111.2 C229 109.7 238 109.7 244 111" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+
+        <!-- Delicate warm steam wisps -->
+        <path d="M231 103 C228 96 235 91 232 84" fill="none" stroke="#fef3c7" stroke-opacity="0.24" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M242 101 C246 95 239 89 243 81" fill="none" stroke="#fef3c7" stroke-opacity="0.18" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- Subtle photographic vignette -->
+      <rect width="320" height="220" fill="url(#${p}vig)"/>
+    </svg>`;
+  }
+  if (id === "ticket") {
+    return `<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="220" fill="#0b0f18"/>
+      <rect x="26" y="30" width="268" height="160" rx="12" fill="#f8fafc"/>
+      <rect x="26" y="30" width="268" height="36" rx="12" fill="#1d4ed8"/>
+      <text x="42" y="53" fill="#ffffff" font-size="13" font-weight="bold" font-family="monospace">EAST TERMINAL EXPRESS</text>
+      <text x="42" y="94" fill="#64748b" font-size="10" font-family="monospace">TRAIN NO.</text>
+      <text x="42" y="128" fill="#0f172a" font-size="36" font-weight="bold" font-family="monospace">#24</text>
+      <text x="165" y="94" fill="#64748b" font-size="10" font-family="monospace">DEPARTURE</text>
+      <text x="165" y="122" fill="#dc2626" font-size="24" font-weight="bold" font-family="monospace">02:14</text>
+      <line x1="42" y1="146" x2="278" y2="146" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+      <text x="42" y="170" fill="#334155" font-size="11" font-family="monospace">CAR 04 · SEAT 11B · ONE WAY</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+    <rect width="320" height="220" fill="#0d111a"/>
+    <rect x="44" y="42" width="232" height="136" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <rect x="44" y="64" width="232" height="22" fill="#0f172a"/>
+    <text x="62" y="114" fill="#e2e8f0" font-size="14" font-weight="bold" font-family="monospace">EAST ANNEX · FLOOR 4</text>
+    <text x="62" y="138" fill="#93c5fd" font-size="12" font-family="monospace">LOCKER ACCESS · 408</text>
+    <text x="62" y="162" fill="#fca5a5" font-size="11" font-family="monospace">"DON'T TRUST VICTOR"</text>
+  </svg>`;
+}
+
+function renderSide() {
+  const L = t();
+  const elTitle = document.getElementById("sideTitle");
+  const elDesc = document.getElementById("sideDesc");
+  const elBoxTitle = document.getElementById("clueBoxTitle");
+  const elHint = document.getElementById("btnHint");
+  const elReset = document.getElementById("btnReset");
+  const elDrawer = document.getElementById("hintDrawer");
+  const elCount = document.getElementById("clueCount");
+  const list = document.getElementById("clueList");
+
+  if (elTitle) elTitle.textContent = L.sideTitle;
+  if (elDesc) elDesc.textContent = L.sideDesc;
+  if (elBoxTitle) elBoxTitle.textContent = L.clueBoxTitle;
+  if (elHint) elHint.textContent = L.hintBtn;
+  if (elReset) elReset.textContent = L.resetBtn;
+  if (elDrawer) elDrawer.textContent = L.hintText;
+
+  const foundCount = Object.values(state.clues).filter(Boolean).length;
+  if (elCount) elCount.textContent = `${foundCount} / 3`;
+
+  if (list) {
+    list.innerHTML = L.clues.map(c => {
+      const ok = state.clues[c.id];
+      const text = ok ? c.label : c.lockedLabel;
+      return `<div class="clue-item ${ok ? 'found' : ''}">
+        <span class="clue-check">${ok ? '✓' : ''}</span>
+        <span>${escapeHtml(text)}</span>
+      </div>`;
+    }).join("");
+  }
+}
+
+function renderScreen() {
+  const body = document.getElementById("screenBody");
+  const phoneScreen = document.getElementById("phoneScreen");
+  const L = t();
+
+  if (phoneScreen) {
+    phoneScreen.classList.toggle("is-lock", state.view === "lock");
+  }
+  if (!body) return;
+
+  if (state.view === "lock") {
+    body.innerHTML = `
+      <div class="lock-screen">
+        <div class="lock-clock">
+          <div class="lock-date">${L.lockDate}</div>
+          <div class="lock-time">02:14</div>
+        </div>
+        <div class="lock-notifs">
+          <div class="lock-card">
+            <div class="lock-card-head"><span>${L.lockNotif1Title}</span><span>${L.lockNotif1Time}</span></div>
+            <div class="lock-card-text">${escapeHtml(L.lockNotif1Body)}</div>
+          </div>
+          <div class="lock-card">
+            <div class="lock-card-head danger"><span>${L.lockNotif2Title}</span><span>${L.lockNotif2Time}</span></div>
+            <div class="lock-card-text">${escapeHtml(L.lockNotif2Body)}</div>
+          </div>
+        </div>
+        <button type="button" class="unlock-btn" data-action="nav" data-arg="home">${L.unlockBtn}</button>
+      </div>`;
+    return;
+  }
+
+  if (state.view === "home") {
+    const unread = state.ending ? 0 : (state.vaultUnlocked ? 1 : 2);
+    body.innerHTML = `
+      <div class="home-screen">
+        <div>
+          <div class="widget-card">
+            <div class="widget-label">${L.widgetLabel}</div>
+            <div class="widget-main">${L.widgetMain}</div>
+            <div class="widget-sub">${state.vaultUnlocked ? L.widgetSubUnlocked : L.widgetSubLocked}</div>
+          </div>
+          <div class="app-grid">
+            <div class="app-tile" data-action="nav" data-arg="messages">
+              ${unread ? `<span class="badge">${unread}</span>` : ''}
+              <div class="app-icon ic-msg">💬</div>
+              <div class="app-name">${L.apps.messages.name}</div>
+              <div class="app-meta">${L.apps.messages.meta}</div>
+            </div>
+            <div class="app-tile" data-action="nav" data-arg="photos">
+              ${!state.vaultUnlocked ? `<span class="badge">${vaultLockSvg(false, 11)}</span>` : ''}
+              <div class="app-icon ic-photo">🖼️</div>
+              <div class="app-name">${L.apps.photos.name}</div>
+              <div class="app-meta">${L.apps.photos.meta}</div>
+            </div>
+            <div class="app-tile" data-action="nav" data-arg="notes">
+              <div class="app-icon ic-note">📝</div>
+              <div class="app-name">${L.apps.notes.name}</div>
+              <div class="app-meta">${L.apps.notes.meta}</div>
+            </div>
+            <div class="app-tile" data-action="nav" data-arg="evidence">
+              <div class="app-icon ic-ev">🗂️</div>
+              <div class="app-name">${L.apps.evidence.name}</div>
+              <div class="app-meta">${L.apps.evidence.meta}</div>
+            </div>
+          </div>
+        </div>
+        <div class="home-footer">${L.homeFooter}</div>
+      </div>`;
+    return;
+  }
+
+  if (state.view === "messages") {
+    const ths = Object.entries(L.threads);
+    body.innerHTML = `
+      <div class="app-header">
+        <button type="button" class="back-btn" data-action="nav" data-arg="home">${L.backHome}</button>
+        <div class="header-title">${L.apps.messages.name}</div>
+        <div class="header-right">3</div>
+      </div>
+      <div class="list-wrap">
+        ${ths.map(([k, th]) => `
+          <div class="thread-row" data-action="openThread" data-arg="${k}">
+            <div class="avatar ${th.avClass}">${th.av}</div>
+            <div class="thread-info">
+              <div class="thread-top">
+                <span class="thread-name">${th.name}</span>
+                <span class="thread-time">${th.time}</span>
+              </div>
+              <div class="thread-preview">${escapeHtml(th.preview)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>`;
+    return;
+  }
+
+  if (state.view === "thread") {
+    const th = L.threads[state.activeThread];
+    if (!th.confrontable) {
+      body.innerHTML = `
+        <div class="thread-shell">
+          <div class="app-header">
+            <button type="button" class="back-btn" data-action="nav" data-arg="messages">${L.backList}</button>
+            <div class="header-title">${th.name}</div>
+            <div class="header-right" aria-hidden="true"></div>
+          </div>
+          <div class="chat-wrap">
+            <div class="chat-timestamp">${th.time}</div>
+            ${th.msgs.map((m, idx) => {
+              if (m.photoId) {
+                return `<div class="msg-photo-card" data-action="openPhoto" data-arg="${m.photoId}" title="IMG_4092.JPG">
+                  ${svgScene(m.photoId, `chat_${idx}`)}
+                  <span class="msg-photo-meta">IMG_4092.JPG</span>
+                </div>`;
+              }
+              return `<div class="msg-bubble ${m.out ? 'msg-out' : 'msg-in'}">${escapeHtml(m.text)}</div>`;
+            }).join("")}
+          </div>
+          <div class="ios-composer" aria-hidden="true">
+            <span class="composer-plus">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M7 2.5v9M2.5 7h9"/>
+              </svg>
+            </span>
+            <div class="composer-pill">
+              <span>${L.composerPlaceholder}</span>
+              <span class="composer-mic">
+                <svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                  <rect x="4" y="1" width="5" height="8" rx="2.5"/>
+                  <path d="M2 7.2a4.5 4.5 0 0 0 9 0M6.5 11.7V14"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const moodCls = state.mood === "cracked" ? "mood-cracked" : (state.mood === "nervous" ? "mood-nervous" : "mood-calm");
+    const unlockedChips = L.quickChips.filter(c => state.clues[c.id]);
+    const showBribe = state.confrontHits.has("vault") && state.mood === "cracked" && !state.ending;
+
+    body.innerHTML = `
+      <div class="thread-shell">
+        <div class="app-header">
+          <button type="button" class="back-btn" data-action="nav" data-arg="messages">${L.backList}</button>
+          <div class="header-title">${th.name}</div>
+          <div class="header-right">${L.confrontTurns}: ${state.confrontTurns}</div>
+        </div>
+        <div class="chat-wrap" id="confrontChat">
+          <div class="chat-timestamp">${th.time}</div>
+          ${state.confrontMsgs.map(m => `
+            <div class="msg-bubble ${m.sys ? 'msg-sys' : (m.out ? 'msg-out' : 'msg-in')}">
+              ${escapeHtml(m.text)}
+              ${m.tag ? `<br/><span class="msg-tag">${escapeHtml(m.tag)}</span>` : ''}
+            </div>
+          `).join("")}
+        </div>
+        <div class="confront-bar">
+          <div class="mood-strip">
+            <span>${state.lang === 'en' ? 'Caller State:' : '对方状态：'}</span>
+            <span class="mood-pill ${moodCls}">${L.moods[state.mood]}</span>
+          </div>
+          <div class="quick-ev-row">
+            ${unlockedChips.map(c => {
+              const used = state.confrontHits.has(c.id);
+              return `<button type="button" class="ev-chip ${used ? 'used' : ''}" ${used ? 'disabled' : ''} data-action="sendConfront" data-arg="${c.id}">${c.label}</button>`;
+            }).join("")}
+            ${showBribe ? `<button type="button" class="ev-chip" style="border-color:#f59e0b;color:#fde68a;background:rgba(245,158,11,0.18)" data-action="triggerEnding" data-arg="alt">${L.takeBribeChip}</button>` : ''}
+          </div>
+          <div class="input-row">
+            <input class="chat-input" id="confrontInput" placeholder="${L.inputPlaceholder}" />
+            <button type="button" class="send-btn" data-action="sendFreeText">${L.sendBtn}</button>
+          </div>
+        </div>
+      </div>`;
+    setTimeout(() => {
+      const chat = document.getElementById("confrontChat");
+      if (chat) chat.scrollTop = chat.scrollHeight;
+    }, 20);
+    return;
+  }
+
+  if (state.view === "photos") {
+    body.innerHTML = `
+      <div class="app-header">
+        <button type="button" class="back-btn" data-action="nav" data-arg="home">${L.backHome}</button>
+        <div class="header-title">${L.apps.photos.name}</div>
+        <div class="header-right">4</div>
+      </div>
+      <div class="photo-grid">
+        ${L.photos.map(p => `
+          <div class="photo-card" data-action="openPhoto" data-arg="${p.id}">
+            <div class="photo-thumb">${svgScene(p.id, `grid_${p.id}`)}</div>
+            <div class="photo-cap">${p.gridCap}</div>
+          </div>
+        `).join("")}
+        <div class="photo-card" data-action="nav" data-arg="vault">
+          <div class="photo-thumb" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${state.vaultUnlocked ? '#064e3b' : '#14121d'}">
+            <div class="vault-lock-glyph ${state.vaultUnlocked ? 'unlocked' : ''}" style="width:44px;height:44px;border-radius:14px;">
+              ${vaultLockSvg(state.vaultUnlocked, 22)}
+            </div>
+            <div style="font-size:10.5px;font-family:var(--font-mono);letter-spacing:0.04em;color:${state.vaultUnlocked ? '#6ee7b7' : '#fca5a5'}">${state.vaultUnlocked ? 'DECRYPTED' : 'PIN REQUIRED'}</div>
+          </div>
+          <div class="photo-cap">${L.vaultTitle}</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.view === "photo_detail") {
+    const p = L.photos.find(x => x.id === state.activePhoto);
+    const showedExif = state.exifOpen.has(p.id) || (p.id === "desk" && state.clues.exif) || (p.id === "ticket" && state.clues.pin);
+    body.innerHTML = `
+      <div class="app-header">
+        <button type="button" class="back-btn" data-action="nav" data-arg="photos">${L.backPhotos}</button>
+        <div class="header-title">${p.title}</div>
+        <div class="header-right">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="${showedExif ? '#60a5fa' : '#94a3b8'}" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10" cy="10" r="8"/>
+            <path d="M10 9.2v4.6" stroke-linecap="round"/>
+            <circle cx="10" cy="6.4" r="0.9" fill="${showedExif ? '#60a5fa' : '#94a3b8'}" stroke="none"/>
+          </svg>
+        </div>
+      </div>
+      <div class="photo-detail">
+        <div class="photo-full">${svgScene(p.id, `detail_${p.id}`)}</div>
+        ${!showedExif ? `
+          <button type="button" class="exif-trigger-btn" id="inspectExifBtn" data-action="inspectPhotoExif" data-arg="${p.id}">
+            <span class="exif-trigger-left">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#60a5fa" stroke-width="1.6" aria-hidden="true">
+                <circle cx="10" cy="10" r="8"/>
+                <path d="M10 9.2v4.6" stroke-linecap="round"/>
+                <circle cx="10" cy="6.4" r="0.9" fill="#60a5fa" stroke="none"/>
+              </svg>
+              <span>${L.inspectExifBtn}</span>
+            </span>
+            <span style="color:#64748b;font-size:15px">›</span>
+          </button>
+        ` : `
+          <div class="exif-drawer" id="exifPanel">
+            <div class="exif-handle"></div>
+            <div class="exif-head-row">
+              <div>
+                <div class="exif-date-main">${escapeHtml(p.captured)}</div>
+                <div class="exif-file-line">${escapeHtml(p.fileLine)}</div>
+              </div>
+              <span class="exif-info-badge">
+                <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.6" stroke-linecap="round"/>
+                  <circle cx="10" cy="6.4" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+                ${L.infoLabel}
+              </span>
+            </div>
+            <div class="exif-meta-card">
+              <div class="exif-meta-row">
+                <svg class="exif-meta-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M3 6.5A2 2 0 0 1 5 4.5h2l1.2-1.5h3.6L13 4.5h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/>
+                  <circle cx="10" cy="10.5" r="2.8"/>
+                </svg>
+                <span class="exif-meta-mono">${escapeHtml(p.camera)}</span>
+              </div>
+              <div class="exif-meta-row">
+                <svg class="exif-meta-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M10 17.5s5.5-5.1 5.5-9.5a5.5 5.5 0 1 0-11 0c0 4.4 5.5 9.5 5.5 9.5Z"/>
+                  <circle cx="10" cy="8" r="1.9"/>
+                </svg>
+                <span class="exif-meta-mono">${escapeHtml(p.location)}</span>
+              </div>
+            </div>
+            ${!isSocialMode ? `<div class="exif-alert">${escapeHtml(p.alert)}</div>` : ''}
+          </div>
+        `}
+      </div>`;
+    return;
+  }
+
+  if (state.view === "vault") {
+    if (state.vaultUnlocked) {
+      body.innerHTML = `
+        <div class="app-header">
+          <button type="button" class="back-btn" data-action="nav" data-arg="photos">${L.backPhotos}</button>
+          <div class="header-title">${L.vaultTitle}</div>
+          <div class="header-right">2408</div>
+        </div>
+        <div class="photo-detail">
+          <div class="note-card" style="border-color:rgba(16,185,129,0.45)">
+            <div class="note-title" style="color:#6ee7b7">${L.vaultUnlockedTitle}</div>
+            <div class="note-time">AUDIO_09.M4A · 00:42</div>
+            <div class="note-body">${L.vaultUnlockedBody}</div>
+          </div>
+          <button type="button" class="primary-btn" data-action="openThread" data-arg="unknown">${state.lang === 'en' ? 'Go Confront Unknown Caller ->' : '立即去【陌生号码】当面对质 ->'}</button>
+        </div>`;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="app-header">
+        <button type="button" class="back-btn" data-action="nav" data-arg="photos">${L.backPhotos}</button>
+        <div class="header-title">${L.vaultTitle}</div>
+        <div class="header-right">LOCKED</div>
+      </div>
+      <div class="vault-wrap">
+        <div class="vault-lock-glyph">${vaultLockSvg(false, 28)}</div>
+        <div style="font-size:13.5px;color:#cbd5e1;text-align:center">${L.vaultLockedText}</div>
+        <div class="pin-dots">
+          ${[0,1,2,3].map(i => `<div class="pin-dot ${i < state.pinBuffer.length ? 'filled' : ''} ${state.pinError ? 'error' : ''}"></div>`).join("")}
+        </div>
+        ${state.pinError ? `<div style="font-size:12px;color:#fca5a5;text-align:center">${L.vaultWrong}</div>` : `<div style="height:14px"></div>`}
+        <div class="keypad">
+          ${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k => `<button type="button" class="key-btn" data-action="tapKey" data-arg="${k}">${k}</button>`).join("")}
+        </div>
+        <div class="vault-micro">
+          <span class="vault-micro-dot"></span>
+          <span>${L.vaultMicro}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.view === "notes") {
+    body.innerHTML = `
+      <div class="app-header">
+        <button type="button" class="back-btn" data-action="nav" data-arg="home">${L.backHome}</button>
+        <div class="header-title">${L.apps.notes.name}</div>
+        <div class="header-right">3</div>
+      </div>
+      <div class="list-wrap">
+        ${L.notes.map(n => `
+          <div class="note-card">
+            <div class="note-title">${n.title}</div>
+            <div class="note-time">${n.time}</div>
+            <div class="note-body">${n.body}</div>
+          </div>
+        `).join("")}
+      </div>`;
+    return;
+  }
+
+  if (state.view === "evidence") {
+    body.innerHTML = `
+      <div class="app-header">
+        <button type="button" class="back-btn" data-action="nav" data-arg="home">${L.backHome}</button>
+        <div class="header-title">${L.apps.evidence.name}</div>
+        <div class="header-right">${Object.values(state.clues).filter(Boolean).length}/3</div>
+      </div>
+      <div class="list-wrap">
+        ${L.clues.map(c => `
+          <div class="note-card" style="border-color:${state.clues[c.id] ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.08)'}">
+            <div class="note-title" style="color:${state.clues[c.id] ? '#6ee7b7' : '#64748b'}">${state.clues[c.id] ? '✓ UNLOCKED' : '○ UNDISCOVERED'}</div>
+            <div class="note-body">${state.clues[c.id] ? escapeHtml(c.label) : escapeHtml(c.lockedLabel)}</div>
+          </div>
+        `).join("")}
+        <button type="button" class="primary-btn" data-action="openThread" data-arg="unknown">${state.lang === 'en' ? 'Enter Confrontation Chat ->' : '进入陌生号码对质 ->'}</button>
+      </div>`;
+    return;
+  }
+
+  if (state.view === "verdict") {
+    const end = L.endings[state.ending];
+    const secs = state.startTime ? Math.max(12, Math.round((Date.now() - state.startTime) / 1000)) : 45;
+    state.lastDuration = `${Math.floor(secs / 60)}m ${secs % 60}s`;
+    body.innerHTML = `
+      <div class="verdict-wrap">
+        <div class="verdict-card">
+          <span class="verdict-badge ${end.cls}">${end.badge}</span>
+          <h2 style="font-size:21px;line-height:1.25">${end.title}</h2>
+          <p style="font-size:13px;color:#cbd5e1;line-height:1.6">${end.body}</p>
+          <div class="verdict-stats">
+            <div class="stat-cell">
+              <div class="stat-val">${state.lastDuration}</div>
+              <div class="stat-lbl">${state.lang === 'en' ? 'Time' : '破案耗时'}</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">${Object.values(state.clues).filter(Boolean).length}/3</div>
+              <div class="stat-lbl">${state.lang === 'en' ? 'Clues' : '核心铁证'}</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">${end.beat}</div>
+              <div class="stat-lbl">${state.lang === 'en' ? 'Rank' : '全网战绩'}</div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="primary-btn" data-action="copyVerdict">${L.shareBtn}</button>
+        <button type="button" class="btn-ghost" style="width:100%;padding:11px" data-action="resetGame">${L.playAgain}</button>
+      </div>`;
+  }
+}
+
+function openThread(key) {
+  if (key === "room408") drainBattery(1);
+  nav("thread", key);
+}
+
+function inspectPhotoExif(id) {
+  const firstOpen = !state.exifOpen.has(id);
+  state.exifOpen.add(id);
+  const L = t();
+  if (id === "desk") {
+    unlockClue("exif", state.lang === "en" ? "Evidence #1 Logged" : "收入铁证 #1", L.clues[0].label);
+  } else if (id === "ticket") {
+    unlockClue("pin", state.lang === "en" ? "Lead #2 Logged" : "收入线索 #2", L.clues[1].label);
+  }
+  if (firstOpen) drainBattery(1);
+  renderScreen();
+}
+
+function tapKey(k) {
+  if (k === "C") { state.pinBuffer = ""; state.pinError = false; renderScreen(); return; }
+  if (k === "⌫") { state.pinBuffer = state.pinBuffer.slice(0, -1); state.pinError = false; renderScreen(); return; }
+  if (state.pinBuffer.length >= 4) return;
+  state.pinBuffer += String(k);
+  state.pinError = false;
+  if (state.pinBuffer.length === 4) {
+    if (state.pinBuffer === "2408") {
+      state.vaultUnlocked = true;
+      unlockClue("pin", state.lang === "en" ? "Lead #2 Logged" : "收入线索 #2", t().clues[1].label);
+      unlockClue("vault", state.lang === "en" ? "Vault Decrypted!" : "加密相册已破译！", t().clues[2].label);
+      drainBattery(1);
+    } else {
+      state.pinError = true;
+      drainBattery(1);
+      setTimeout(() => { state.pinBuffer = ""; renderScreen(); }, 420);
+    }
+  }
+  renderScreen();
+}
+
+function sendConfront(chipId) {
+  const chip = t().quickChips.find(c => c.id === chipId);
+  if (!chip || state.confrontHits.has(chipId)) return;
+  processConfrontTurn(chip.text, chipId);
+}
+
+function sendFreeText() {
+  const inp = document.getElementById("confrontInput");
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = "";
+  const low = val.toLowerCase();
+  let matched = null;
+  if ((low.includes("2408") || low.includes("vault") || low.includes("400") || low.includes("40万") || low.includes("embezzl") || low.includes("录音") || low.includes("栽赃") || low.includes("加密")) && state.clues.vault) {
+    matched = "vault";
+  } else if ((low.includes("408") || low.includes("24") || low.includes("victor") || low.includes("周维") || low.includes("储物柜")) && state.clues.pin) {
+    matched = "pin";
+  } else if ((low.includes("exif") || low.includes("photo") || low.includes("mug") || low.includes("tuesday") || low.includes("dec 06") || low.includes("dec 6") || low.includes("旧图") || low.includes("5天") || low.includes("杯子")) && state.clues.exif) {
+    matched = "exif";
+  } else if (state.confrontHits.has("vault") && state.mood === "cracked" && (low.includes("money") || low.includes("deal") || low.includes("pay") || low.includes("钱") || low.includes("封口"))) {
+    state.confrontMsgs.push({ out: true, text: val });
+    triggerEnding("alt");
+    return;
+  }
+  processConfrontTurn(val, matched);
+}
+
+function processConfrontTurn(userText, hitId) {
+  if (state.confrontTurns <= 0 || state.ending) return;
+  const L = t();
+  state.confrontMsgs.push({ out: true, text: userText });
+  state.confrontTurns -= 1;
+  drainBattery(2);
+
+  let reply = L.replyLogic.generic;
+  let tag = null;
+  let needVaultReminder = false;
+
+  if (hitId && !state.confrontHits.has(hitId)) {
+    state.confrontHits.add(hitId);
+    reply = L.replyLogic[hitId];
+    if (state.confrontHits.has("vault") && state.confrontHits.size >= 2) {
+      tag = state.lang === "en" ? "CRITICAL HIT — CALLER CRACKED (2/2)" : "致命铁证 — 对方防线彻底击穿 (2/2)";
+    } else if (state.confrontHits.has("vault")) {
+      tag = state.lang === "en" ? "VAULT HIT — ADD 1 MORE EVIDENCE TO CORNER HIM" : "命中加密铁证 — 再补 1 条证据即可定罪";
+    } else if (state.confrontHits.size >= 2) {
+      tag = state.lang === "en" ? "RATTLED — STILL NEED HIDDEN VAULT PROOF" : "对方已慌乱 — 仍需加密相册录音实锤";
+      needVaultReminder = true;
+    } else {
+      tag = state.lang === "en" ? "HIT LOGGED (1/2) — UNLOCK HIDDEN VAULT FOR HARD PROOF" : "命中线索 (1/2) — 破译加密相册获取致命实锤";
+    }
+  }
+
+  if (state.confrontHits.has("vault")) {
+    state.mood = "cracked";
+  } else if (state.confrontHits.size >= 1) {
+    state.mood = "nervous";
+  } else {
+    state.mood = "calm";
+  }
+
+  state.confrontMsgs.push({ out: false, text: reply, tag });
+  if (needVaultReminder) {
+    state.confrontMsgs.push({ sys: true, text: L.needVaultSys });
+  }
+
+  if (state.confrontHits.has("vault") && state.confrontHits.size >= 2) {
+    setTimeout(() => triggerEnding("true"), 950);
+  } else if (state.confrontTurns <= 0) {
+    setTimeout(() => triggerEnding("bad"), 850);
+  }
+  renderScreen();
+}
+
+function triggerEnding(kind) {
+  state.ending = kind;
+  state.view = "verdict";
+  renderScreen();
+}
+
+function copyVerdict() {
+  const L = t();
+  const end = L.endings[state.ending];
+  const share = state.lang === "en"
+    ? `I just played "THE 2:14 AM PHONE" by TensorPlay — [${end.title}] in ${state.lastDuration} (${Object.values(state.clues).filter(Boolean).length}/3 clues). Can you crack the 4-digit Vault PIN before remote wipe?`
+    : `刚通关《凌晨 2:14 的未锁屏手机》——【${end.title}】耗时 ${state.lastDuration}（集齐 ${Object.values(state.clues).filter(Boolean).length}/3 铁证）。5 回合内你能破译 4 位加密相册密码吗？`;
+  if (navigator.clipboard) navigator.clipboard.writeText(share).catch(() => {});
+  showPush("TensorPlay", L.copiedMsg);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+}
+
+function renderAll() {
+  renderSide();
+  renderScreen();
+  updateBatteryUI();
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-action]");
+  if (!el || el.disabled) return;
+  const action = el.dataset.action;
+  const arg = el.dataset.arg;
+  switch (action) {
+    case "setLang": setLang(arg); break;
+    case "toggleHint": toggleHint(); break;
+    case "resetGame": resetGame(); break;
+    case "hidePush": hidePush(); break;
+    case "nav": nav(arg); break;
+    case "openThread": openThread(arg); break;
+    case "openPhoto": nav("photo_detail", arg); break;
+    case "inspectPhotoExif": inspectPhotoExif(arg); break;
+    case "tapKey": tapKey(arg); break;
+    case "sendConfront": sendConfront(arg); break;
+    case "sendFreeText": sendFreeText(); break;
+    case "triggerEnding": triggerEnding(arg); break;
+    case "copyVerdict": copyVerdict(); break;
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target && e.target.id === "confrontInput") {
+    e.preventDefault();
+    sendFreeText();
+  }
+});
+
+initConfrontMsgs();
+renderAll();
+</script>
+</body>
+</html>

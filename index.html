@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-default-lang="en" data-locked-lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -900,6 +900,7 @@
     border-radius: 12px; padding: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
   }
   .primary-btn:hover { filter: brightness(1.08); }
+  html[data-locked-lang] .lang-switch { display: none !important; }
 </style>
 </head>
 <body>
@@ -910,8 +911,8 @@
     <p class="case-desc" id="sideDesc"></p>
 
     <div class="lang-switch">
-      <button type="button" class="lang-btn active" id="btnEn" data-action="setLang" data-arg="en">EN · Global / X</button>
-      <button type="button" class="lang-btn" id="btnZh" data-action="setLang" data-arg="zh">中文 · 小红书 / B站</button>
+      <button type="button" class="lang-btn active" id="btnEn" data-action="setLang" data-arg="en">English</button>
+      <button type="button" class="lang-btn" id="btnZh" data-action="setLang" data-arg="zh">中文</button>
     </div>
 
     <div class="clue-box">
@@ -2225,6 +2226,28 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+function resolveInitialLang() {
+  const rootDs = (typeof document !== "undefined" && document.documentElement && document.documentElement.dataset) ? document.documentElement.dataset : {};
+  const locked = rootDs.lockedLang;
+  if (locked === "en" || locked === "zh") return locked;
+  try {
+    if (typeof location !== "undefined" && location.search) {
+      const qLang = new URLSearchParams(location.search).get("lang");
+      if (qLang === "en" || qLang === "zh") return qLang;
+    }
+  } catch (_) {}
+  const def = rootDs.defaultLang;
+  if (def === "en" || def === "zh") return def;
+  return "en";
+}
+
+state.lang = resolveInitialLang();
+if (typeof document !== "undefined") {
+  const btnEn = document.getElementById("btnEn");
+  const btnZh = document.getElementById("btnZh");
+  if (btnEn) btnEn.classList.toggle("active", state.lang === "en");
+  if (btnZh) btnZh.classList.toggle("active", state.lang === "zh");
+}
 initConfrontMsgs();
 renderAll();
 </script>

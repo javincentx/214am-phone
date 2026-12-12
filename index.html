@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-default-lang="en" data-locked-lang="en">
+<html lang="en" data-default-lang="en" data-locked-lang="en" data-telemetry-endpoint="https://tensorplay-telemetry.tensorplay-hq.workers.dev">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1352,6 +1352,58 @@ let state = {
 
 function t() { return I18N[state.lang]; }
 
+// First-party zero-cookie funnel telemetry (Cloudflare Workers + D1).
+// Disabled automatically in ?mode=social render captures; safe no-op when endpoint is unset.
+const TP_GAME_ID = "214am-phone";
+const TP_SESSION_ID = "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+function resolveTelemetryMeta() {
+  let utm_source = "direct", utm_medium = "", utm_campaign = "", endpoint = "";
+  try {
+    const rootDs = (typeof document !== "undefined" && document.documentElement && document.documentElement.dataset) ? document.documentElement.dataset : {};
+    endpoint = (rootDs.telemetryEndpoint || "").trim().replace(/\/+$/, "");
+    const searchStr = (typeof window !== "undefined" && window.location && window.location.search) || "";
+    if (searchStr) {
+      const sp = new URLSearchParams(searchStr);
+      utm_source = (sp.get("utm_source") || "direct").slice(0, 48);
+      utm_medium = (sp.get("utm_medium") || "").slice(0, 48);
+      utm_campaign = (sp.get("utm_campaign") || "").slice(0, 64);
+      const qEp = (sp.get("tp_telemetry") || "").trim().replace(/\/+$/, "");
+      if (qEp && /^https?:\/\//i.test(qEp)) endpoint = qEp;
+    }
+  } catch (_) {}
+  return { utm_source, utm_medium, utm_campaign, endpoint };
+}
+const TP_TELEM = resolveTelemetryMeta();
+function tpTrack(event, step = "", meta = {}) {
+  if (isSocialMode) return;
+  const payload = {
+    game_id: TP_GAME_ID,
+    lang: state.lang,
+    event,
+    session_id: TP_SESSION_ID,
+    utm_source: TP_TELEM.utm_source,
+    utm_medium: TP_TELEM.utm_medium,
+    utm_campaign: TP_TELEM.utm_campaign,
+    step: String(step || ""),
+    ts_ms: Date.now(),
+    meta
+  };
+  try {
+    if (typeof window !== "undefined") {
+      window.__tpTelemetryQueue = window.__tpTelemetryQueue || [];
+      if (window.__tpTelemetryQueue.length < 50) window.__tpTelemetryQueue.push(payload);
+    }
+    if (!TP_TELEM.endpoint) return;
+    const url = `${TP_TELEM.endpoint}/v1/event`;
+    const body = JSON.stringify(payload);
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function" && typeof Blob !== "undefined") {
+      navigator.sendBeacon(url, new Blob([body], { type: "application/json" }));
+    } else if (typeof fetch === "function") {
+      fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+    }
+  } catch (_) {}
+}
+
 function updateBatteryUI() {
   const pctEl = document.getElementById("batteryPct");
   const fillEl = document.getElementById("batteryFill");
@@ -1443,6 +1495,7 @@ function drainBattery(n = 1) {
 function unlockClue(id, pushTitle, pushBody) {
   if (!state.clues[id]) {
     state.clues[id] = true;
+    tpTrack("clue_unlock", id, { total: Object.values(state.clues).filter(Boolean).length });
     showPush(pushTitle, pushBody);
     renderSide();
   }
@@ -1451,6 +1504,7 @@ function unlockClue(id, pushTitle, pushBody) {
 function nav(view, param = null) {
   if (state.view === "lock" && view === "home" && !state.startTime) {
     state.startTime = Date.now();
+    tpTrack("game_start", "home");
   }
   state.view = view;
   if (view === "thread") state.activeThread = param;
@@ -2084,6 +2138,7 @@ function tapKey(k) {
   if (state.pinBuffer.length === 4) {
     if (state.pinBuffer === "2408") {
       state.vaultUnlocked = true;
+      tpTrack("vault_unlock", "2408");
       unlockClue("pin", state.lang === "en" ? "Lead #2 Logged" : "收入线索 #2", t().clues[1].label);
       unlockClue("vault", state.lang === "en" ? "Vault Decrypted!" : "加密相册已破译！", t().clues[2].label);
       drainBattery(1);
@@ -2159,6 +2214,7 @@ function processConfrontTurn(userText, hitId) {
   }
 
   state.confrontMsgs.push({ out: false, text: reply, tag });
+  tpTrack("confront_turn", hitId || "miss", { turn: 5 - state.confrontTurns, mood: state.mood });
   if (needVaultReminder) {
     state.confrontMsgs.push({ sys: true, text: L.needVaultSys });
   }
@@ -2174,6 +2230,7 @@ function processConfrontTurn(userText, hitId) {
 function triggerEnding(kind) {
   state.ending = kind;
   state.view = "verdict";
+  tpTrack("ending_reach", kind, { clues: Object.values(state.clues).filter(Boolean).length });
   renderScreen();
 }
 
@@ -2184,6 +2241,7 @@ function copyVerdict() {
     ? `I just played "THE 2:14 AM PHONE" by TensorPlay — [${end.title}] in ${state.lastDuration} (${Object.values(state.clues).filter(Boolean).length}/3 clues). Can you crack the 4-digit Vault PIN before remote wipe?`
     : `刚通关《凌晨 2:14 的未锁屏手机》——【${end.title}】耗时 ${state.lastDuration}（集齐 ${Object.values(state.clues).filter(Boolean).length}/3 铁证）。5 回合内你能破译 4 位加密相册密码吗？`;
   if (navigator.clipboard) navigator.clipboard.writeText(share).catch(() => {});
+  tpTrack("share_click", state.ending || "unknown");
   showPush("TensorPlay", L.copiedMsg);
 }
 
@@ -2250,6 +2308,7 @@ if (typeof document !== "undefined") {
 }
 initConfrontMsgs();
 renderAll();
+tpTrack("page_view", "lock");
 </script>
 </body>
 </html>

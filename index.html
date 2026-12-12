@@ -58,8 +58,21 @@
   }
 
   @media (max-width: 780px) {
-    .stage { grid-template-columns: 1fr; max-width: 400px; }
-    .side-brief { order: 2; }
+    .stage { grid-template-columns: minmax(0, 1fr); max-width: 400px; justify-items: center; }
+    .side-brief { order: 2; width: 100%; }
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 10px 8px; align-items: flex-start; }
+    .stage { gap: 16px; max-width: 100%; }
+    .phone-frame {
+      width: min(390px, calc(100vw - 16px));
+      height: min(760px, calc(100dvh - 20px));
+      min-height: 660px;
+      border-radius: 38px;
+      padding: 8px;
+    }
+    .side-brief { width: min(390px, calc(100vw - 16px)); }
   }
 
   .side-brief {

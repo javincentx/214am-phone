@@ -1,8 +1,8 @@
-# THE 2:14 AM PHONE
+# Moved to TensorPlay Organization
 
-A 5-minute interactive found-phone mystery built by [TensorPlay](https://x.com/TensorPlayHQ).
+This playable demo has migrated to TensorPlay's official organization repository:
 
-Found an unlocked phone on the 2:14 AM train with 14% battery left. Inspect the messages, photos, EXIF metadata, and notes to crack the 4-digit Hidden Vault—then confront the caller in 5 turns before remote wipe hits.
+- **Live Playable**: https://tensorplay-hq.github.io/214am-phone/
+- **Repository**: https://github.com/tensorplay-hq/214am-phone
 
-- **Play in browser**: https://javincentx.github.io/214am-phone/
-- **Zero downloads, zero accounts, single-file HTML5**
+This legacy repository now serves an automatic redirect (preserving query/UTM parameters) and is archived read-only.
